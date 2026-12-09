@@ -184,8 +184,15 @@ with tab_report:
         import pandas as pd
         st.write("**练习得分趋势**")
         st.line_chart(pd.DataFrame(s["score_trend"]).set_index("index"))
-        st.write("**各知识点平均得分（找出最薄弱的）**")
-        st.bar_chart(pd.DataFrame(s["kp_accuracy"]).set_index("kp"))
+        st.write("**各知识点平均得分（越低越薄弱，排在越上面）**")
+        import altair as alt
+        kp_df = pd.DataFrame(s["kp_accuracy"])
+        bars = alt.Chart(kp_df).mark_bar(color="#4C78A8").encode(
+            x=alt.X("avg:Q", title="平均得分", scale=alt.Scale(domain=[0, 100])),
+            y=alt.Y("kp:N", title=None, sort="x", axis=alt.Axis(labelLimit=0)),
+        )
+        labels = bars.mark_text(align="left", dx=4, color="#333333").encode(text="avg:Q")
+        st.altair_chart(bars + labels, use_container_width=True)
     else:
         st.info("还没有练习记录，先去「举一反三」练几题")
 
